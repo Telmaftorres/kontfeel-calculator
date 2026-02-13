@@ -16,13 +16,19 @@ Assurez-vous d'avoir poussé votre code sur GitHub :
    - **Root Directory** : Laissez `.` (racine).
    - **Environment Variables** : Ajoutez les variables suivantes (indispensables) :
      - `APP_KEY` : (Copiez celle de votre `.env` local, ex: `base64:...`)
-     - `database` variables : Vercel n'héberge pas de base de données. Vous devez utiliser une base externe (ex: Supabase, Neon, PlanetScale, ou un VPS).
-       - `DB_HOST`
-       - `DB_PORT`
-       - `DB_DATABASE`
-       - `DB_USERNAME`
-       - `DB_PASSWORD`
-       - `DB_CONNECTION` : `mysql` (ou `pgsql` selon votre base)
+     - `database` variables : **CRITIQUE : Vercel n'héberge PAS de base de données.**
+       - ⚠️ Votre base de données locale (localhost/127.0.0.1) **NE MARCHERA PAS**.
+       - Vous devez créer une base de données MySQL ou PostgreSQL hébergée en ligne.
+       - **Options recommandées (Gratuites/Pas chères)** :
+         - **MySQL** : [PlanetScale](https://planetscale.com/), [Aiven](https://aiven.io/), ou un VPS (DigitalOcean/Hetzner).
+         - **PostgreSQL** : [Supabase](https://supabase.com/), [Neon](https://neon.tech/), [Railway](https://railway.app/).
+       - Une fois la base créée chez un hébergeur, remplissez les variables :
+         - `DB_HOST` (ex: `aws.connect.psdb.cloud`)
+         - `DB_PORT`
+         - `DB_DATABASE`
+         - `DB_USERNAME`
+         - `DB_PASSWORD`
+         - `DB_CONNECTION` : `mysql` (ou `pgsql` selon votre base)
 4. Cliquez sur **Deploy**.
 5. Une fois déployé, notez l'URL du backend (ex: `https://kontfeel-calculator-backend.vercel.app`).
 
@@ -40,10 +46,11 @@ Assurez-vous d'avoir poussé votre code sur GitHub :
 
 ## 4. Finalisation (CORS)
 
-Pour que le frontend puisse parler au backend, vous devrez peut-être autoriser l'URL du frontend dans les configurations CORS du backend (variable `FRONTEND_URL` si configuré dans `config/cors.php` ou `SANCTUM_STATEFUL_DOMAINS`).
+Pour que le frontend puisse parler au backend, vous devez configurer les CORS.
 
-Si vous rencontrez des erreurs CORS, ajoutez cette variable d'environnement sur le projet **Backend** :
-- `CORS_ALLOWED_ORIGINS` : `https://votre-frontend.vercel.app` (l'URL obtenue à l'étape 3).
+Ajoutez cette variable d'environnement sur le projet **Backend (Laravel)** :
+- `CORS_ALLOWED_ORIGINS` : L'URL de votre frontend (sans slash à la fin).
+  - Ex: `https://kontfeel-calculator-frontend.vercel.app`
 
 ---
 **Note :** Le backend sur Vercel utilise le runtime `vercel-php`. C'est une solution "Serverless". Pour une production critique avec des tâches de fond (queues, cron), un hébergement classique (VPS, Laravel Forge) est recommandé.
